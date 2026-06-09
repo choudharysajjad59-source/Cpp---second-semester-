@@ -1,0 +1,277 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+using namespace std;
+
+// 1D array to store slab rates
+const double SLAB_RATES[8] = {12.21, 14.53, 31.51, 38.41, 41.62, 43.04, 44.18, 49.10};
+
+// Global customer data
+string customerName;
+string customerID;
+int customerType;    // 1 = Household, 2 = Commercial
+int metersInstalled; // 1 = First meter, 2 = Second meter
+
+// Function Declarations
+void   registerCustomer();
+int    displayMenu();
+double calculateConsumptionCharges(int units);
+double calculateGST(double totalBeforeGST);
+double calculateIncomeTax(double consumptionCharges);
+double calculateElectricityDuty(double consumptionCharges);
+double calculateFixedCharges(int units);
+double calculateNewConnectionCharges();
+void   displayFinalBill(int units);
+void   displayCustomerDetails();
+
+// 1. Register Customer
+void registerCustomer() {
+    cout << endl << "========== CUSTOMER REGISTRATION ==========" << endl;
+    cout << "Enter Customer Name   : ";
+    cin.ignore();
+    getline(cin, customerName);
+
+    cout << "Enter Customer ID     : ";
+    getline(cin, customerID);
+
+    cout << "Customer Type" << endl;
+    cout << "  1 - Household" << endl;
+    cout << "  2 - Commercial" << endl;
+    cout << "Enter choice          : ";
+    cin >> customerType;
+    while (customerType < 1 || customerType > 2) {
+        cout << "Invalid. Enter 1 or 2 : ";
+        cin >> customerType;
+    }
+
+    cout << "Meters Already Installed" << endl;
+    cout << "  1 - First Meter" << endl;
+    cout << "  2 - Second Meter" << endl;
+    cout << "Enter choice          : ";
+    cin >> metersInstalled;
+    while (metersInstalled < 1 || metersInstalled > 2) {
+        cout << "Invalid. Enter 1 or 2 : ";
+        cin >> metersInstalled;
+    }
+
+    cout << endl << "Registration successful! Welcome, " << customerName << "." << endl;
+    cout << "============================================" << endl;
+}
+
+// 2. Display Menu
+int displayMenu() {
+    int choice;
+    cout << endl << "============== MAIN MENU ==============" << endl;
+    cout << "  1 - Calculate Monthly Electricity Bill" << endl;
+    cout << "  2 - Apply for New Electricity Connection" << endl;
+    cout << "  3 - View Customer Details" << endl;
+    cout << "  4 - Exit Program" << endl;
+    cout << "=======================================" << endl;
+    cout << "Enter your choice: ";
+    cin >> choice;
+    return choice;
+}
+
+// 3. Calculate Electricity Consumption Charges
+double calculateConsumptionCharges(int units) {
+    double charges = 0.0;
+
+    if (units <= 0) {
+        charges = 0.0;
+    } else if (units <= 100) {
+        charges = units * SLAB_RATES[0];
+    } else if (units <= 200) {
+        charges = 100 * SLAB_RATES[0] + (units - 100) * SLAB_RATES[1];
+    } else if (units <= 300) {
+        charges = 100 * SLAB_RATES[0] + 100 * SLAB_RATES[1] + (units - 200) * SLAB_RATES[2];
+    } else if (units <= 400) {
+        charges = 100 * SLAB_RATES[0] + 100 * SLAB_RATES[1] + 100 * SLAB_RATES[2]
+                + (units - 300) * SLAB_RATES[3];
+    } else if (units <= 500) {
+        charges = 100 * SLAB_RATES[0] + 100 * SLAB_RATES[1] + 100 * SLAB_RATES[2]
+                + 100 * SLAB_RATES[3] + (units - 400) * SLAB_RATES[4];
+    } else if (units <= 600) {
+        charges = 100 * SLAB_RATES[0] + 100 * SLAB_RATES[1] + 100 * SLAB_RATES[2]
+                + 100 * SLAB_RATES[3] + 100 * SLAB_RATES[4]
+                + (units - 500) * SLAB_RATES[5];
+    } else if (units <= 700) {
+        charges = 100 * SLAB_RATES[0] + 100 * SLAB_RATES[1] + 100 * SLAB_RATES[2]
+                + 100 * SLAB_RATES[3] + 100 * SLAB_RATES[4] + 100 * SLAB_RATES[5]
+                + (units - 600) * SLAB_RATES[6];
+    } else {
+        charges = 100 * SLAB_RATES[0] + 100 * SLAB_RATES[1] + 100 * SLAB_RATES[2]
+                + 100 * SLAB_RATES[3] + 100 * SLAB_RATES[4] + 100 * SLAB_RATES[5]
+                + 100 * SLAB_RATES[6] + (units - 700) * SLAB_RATES[7];
+    }
+
+    return charges;
+}
+
+// 4. Calculate GST (18%)
+double calculateGST(double totalBeforeGST) {
+    return totalBeforeGST * 0.18;
+}
+
+// 5. Calculate Income Tax
+double calculateIncomeTax(double consumptionCharges) {
+    if (customerType == 1) {
+        return consumptionCharges * 0.10;
+    } else {
+        return consumptionCharges * 0.15;
+    }
+}
+
+// 6. Calculate Electricity Duty (1.5%)
+double calculateElectricityDuty(double consumptionCharges) {
+    return consumptionCharges * 0.015;
+}
+
+// 7. Calculate Fixed Charges
+double calculateFixedCharges(int units) {
+    if (units <= 300)      return 0.0;
+    else if (units <= 400) return 200.0;
+    else if (units <= 500) return 400.0;
+    else if (units <= 600) return 600.0;
+    else if (units <= 700) return 800.0;
+    else                   return 1000.0;
+}
+
+// 8. Calculate New Connection Charges
+double calculateNewConnectionCharges() {
+    double meterCost         = 0.0;
+    double meterCableCost    = 0.0;
+    double securityCost      = 0.0;
+    double additionalCharges = 0.0;
+    double newConnectionCost = 0.0;
+    double total             = 0.0;
+    int applyProper;
+
+    cout << endl << "--- New Connection Charges ---" << endl;
+
+    cout << "Enter Meter Cost         : Rs. ";
+    cin >> meterCost;
+
+    cout << "Enter Meter Cable Cost   : Rs. ";
+    cin >> meterCableCost;
+
+    cout << "Enter Security Cost      : Rs. ";
+    cin >> securityCost;
+
+    if (customerType == 1) {
+        additionalCharges = (metersInstalled == 1) ? 2500.0 : 5000.0;
+        cout << "Additional Charges (Household, "
+             << (metersInstalled == 1 ? "1st" : "2nd")
+             << " meter): Rs. " << additionalCharges << endl;
+    } else {
+        additionalCharges = (metersInstalled == 1) ? 35000.0 : 70000.0;
+        cout << "Additional Charges (Commercial, "
+             << (metersInstalled == 1 ? "1st" : "2nd")
+             << " meter): Rs. " << additionalCharges << endl;
+    }
+
+    cout << endl << "Apply for a proper new connection? (adds Rs. 250,000)" << endl;
+    cout << "  1 - Yes" << endl << "  2 - No" << endl;
+    cout << "Enter choice: ";
+    cin >> applyProper;
+    if (applyProper == 1) {
+        newConnectionCost = 250000.0;
+    }
+
+    total = meterCost + meterCableCost + securityCost + additionalCharges + newConnectionCost;
+
+    cout << fixed << setprecision(2);
+    cout << endl << "===== NEW CONNECTION COST SUMMARY =====" << endl;
+    cout << "Meter Cost           : Rs. " << meterCost         << endl;
+    cout << "Meter Cable Cost     : Rs. " << meterCableCost    << endl;
+    cout << "Security Cost        : Rs. " << securityCost      << endl;
+    cout << "Additional Charges   : Rs. " << additionalCharges << endl;
+    cout << "New Connection Cost  : Rs. " << newConnectionCost << endl;
+    cout << "---------------------------------------" << endl;
+    cout << "Total Payable        : Rs. " << total             << endl;
+    cout << "=======================================" << endl;
+
+    return total;
+}
+
+// 9. Display Final Bill
+void displayFinalBill(int units) {
+    const double METER_RENT = 250.0;
+    const double TV_FEES     = 35.0;
+
+    double consumption = calculateConsumptionCharges(units);
+    double duty        = calculateElectricityDuty(consumption);
+    double fixedCharge = calculateFixedCharges(units);
+    double incomeTax   = calculateIncomeTax(consumption);
+
+    double beforeGST = consumption + duty + fixedCharge + METER_RENT + TV_FEE + incomeTax;
+    double gst       = calculateGST(beforeGST);
+    double total     = beforeGST + gst;
+
+    cout << fixed << setprecision(2);
+    cout << endl << "========== LESCO ELECTRICITY BILL ==========" << endl;
+    cout << "Customer Name     : " << customerName << endl;
+    cout << "Customer ID       : " << customerID   << endl;
+    cout << "Customer Type     : " << (customerType == 1 ? "Household" : "Commercial") << endl;
+    cout << "Units Consumed    : " << units << endl;
+    cout << "---------------------------------------------" << endl;
+    cout << "Electricity Consumption Charges : Rs. " << consumption  << endl;
+    cout << "Electricity Duty (1.5%)         : Rs. " << duty         << endl;
+    cout << "Fixed Charges                   : Rs. " << fixedCharge  << endl;
+    cout << "Meter Rent                      : Rs. " << METER_RENT   << endl;
+    cout << "TV Fee                          : Rs. " << TV_FEE       << endl;
+    cout << "Income Tax                      : Rs. " << incomeTax    << endl;
+    cout << "GST (18%)                       : Rs. " << gst          << endl;
+    cout << "---------------------------------------------" << endl;
+    cout << "Total Payable Bill              : Rs. " << total        << endl;
+    cout << "=============================================" << endl;
+}
+
+// 10. Display Customer Details
+void displayCustomerDetails() {
+    cout << endl << "======= CUSTOMER DETAILS =======" << endl;
+    cout << "Name          : " << customerName << endl;
+    cout << "Customer ID   : " << customerID   << endl;
+    cout << "Type          : " << (customerType == 1 ? "Household" : "Commercial") << endl;
+    cout << "Meters        : " << (metersInstalled == 1 ? "First Meter" : "Second Meter") << endl;
+    cout << "================================" << endl;
+}
+
+// MAIN
+int main() {
+    cout << "============================================" << endl;
+    cout << "  LESCO Electricity Bill Management System  " << endl;
+    cout << "============================================" << endl;
+    registerCustomer();
+    int choice;
+    do {
+        choice = displayMenu();
+
+        switch (choice) {
+            case 1: {
+                int units;
+                cout << endl << "Enter units consumed this month: ";
+                cin >> units;
+                while (units < 0) {
+                    cout << "Units cannot be negative. Re-enter: ";
+                    cin >> units;
+                }
+                displayFinalBill(units);
+                break;
+            }
+            case 2:
+                calculateNewConnectionCharges();
+                break;
+            case 3:
+                displayCustomerDetails();
+                break;
+            case 4:
+                cout << endl << "Thank you for using LESCO Billing System. Allah Hafiz!" << endl;
+                break;
+            default:
+                cout << endl << "Invalid choice. Please select 1-4." << endl;
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
